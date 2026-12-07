@@ -1566,166 +1566,39 @@ export default function App() {
         />
 
         {/* Modular Navigation Tabs with indicators */}
-        <div className="flex gap-1 border-b border-slate-200 mt-2 overflow-x-auto" id="navigation-tabs">
-          <button
-            id="tab-catalog"
-            onClick={() => {
-              setActiveTab('catalog');
-              setStockFilterMode('all');
-            }}
-            className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 -mb-px transition-colors cursor-pointer whitespace-nowrap ${
-              activeTab === 'catalog'
-                ? 'border-[#23408e] text-[#23408e] bg-[#f5f8fd]'
-                : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50'
-            }`}
-          >
-            <BookOpen size={14} />
-            Procurements ({
-              selectedProjectId === 'all'
-                ? userVisibleMaterials.length
-                : userVisibleMaterials.filter(m => m.projectId === selectedProjectId).length
-            })
-          </button>
-
-          <button
-            id="tab-order-queries"
-            onClick={() => setActiveTab('order-queries')}
-            className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 -mb-px transition-colors cursor-pointer whitespace-nowrap ${
-              activeTab === 'order-queries'
-                ? 'border-[#23408e] text-[#23408e] bg-[#f5f8fd]'
-                : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50'
-            }`}
-          >
-            <ShoppingCart size={14} />
-            Order Queries & Quotes ({prs.length})
-            {prs.filter((p) => p.status !== 'Awarded' && p.status !== 'Closed').length > 0 && (
-              <span className="ml-1 px-2 py-0.5 text-[10px] bg-[#23408e] text-white rounded-full font-semibold">
-                {prs.filter((p) => p.status !== 'Awarded' && p.status !== 'Closed').length} Active
-              </span>
-            )}
-          </button>
-
-          <button
-            id="tab-procurement"
-            onClick={() => setActiveTab('procurement')}
-            className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 -mb-px transition-colors cursor-pointer whitespace-nowrap ${
-              activeTab === 'procurement'
-                ? 'border-[#23408e] text-[#23408e] bg-[#f5f8fd]'
-                : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50'
-            }`}
-          >
-            <Building2 size={14} />
-            Contracts ({
-              selectedProjectId === 'all'
-                ? userVisibleContractors.length
-                : userVisibleContractors.filter(c => c.projectId === selectedProjectId).length
-            })
-          </button>
-
-          <button
-            id="tab-transfer"
-            onClick={() => setActiveTab('transfer')}
-            className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 -mb-px transition-colors cursor-pointer whitespace-nowrap ${
-              activeTab === 'transfer'
-                ? 'border-[#23408e] text-[#23408e] bg-[#f5f8fd]'
-                : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50'
-            }`}
-          >
-            <Truck size={14} />
-            Internal Transfer ({userVisibleTransfers.length})
-          </button>
-
-          <button
-            id="tab-gst-urd"
-            onClick={() => setActiveTab('gst-urd')}
-            className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 -mb-px transition-colors cursor-pointer whitespace-nowrap ${
-              activeTab === 'gst-urd'
-                ? 'border-[#23408e] text-[#23408e] bg-[#f5f8fd]'
-                : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50'
-            }`}
-          >
-            <Receipt size={14} />
-            GST & URD Bills
-          </button>
-
-          <button
-            id="tab-codes"
-            onClick={() => setActiveTab('codes')}
-            className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 -mb-px transition-colors cursor-pointer whitespace-nowrap ${
-              activeTab === 'codes'
-                ? 'border-[#23408e] text-[#23408e] bg-[#f5f8fd]'
-                : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50'
-            }`}
-          >
-            <Hash size={14} />
-            Material Code Summary
-          </button>
-
-          <button
-            id="tab-ledger"
-            onClick={() => {
-              setActiveTab('ledger');
-              setTodayTxFilter(false);
-            }}
-            className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 -mb-px transition-colors cursor-pointer whitespace-nowrap ${
-              activeTab === 'ledger'
-                ? 'border-[#23408e] text-[#23408e] bg-[#f5f8fd]'
-                : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50'
-            }`}
-          >
-            <History size={14} />
-            Daily Ledger ({
-              selectedProjectId === 'all'
-                ? userVisibleTransactions.length
-                : userVisibleTransactions.filter(t => t.projectId === selectedProjectId).length
-            })
-          </button>
-
-          <button
-            id="tab-queries"
-            onClick={() => setActiveTab('queries')}
-            className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 -mb-px transition-colors cursor-pointer whitespace-nowrap ${
-              activeTab === 'queries'
-                ? 'border-[#23408e] text-[#23408e] bg-[#f5f8fd]'
-                : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50'
-            }`}
-          >
-            <MessageSquare size={14} />
-            Query Material & Issues ({userVisibleQueries.length})
-            {userVisibleQueries.filter((q) => q.status === 'Open').length > 0 && (
-              <span className="ml-1 px-2 py-0.5 text-[10px] bg-amber-50 text-amber-800 border border-amber-200 rounded-full font-semibold">
-                {userVisibleQueries.filter((q) => q.status === 'Open').length} Open
-              </span>
-            )}
-          </button>
-
-          <button
-            id="tab-analytics"
-            onClick={() => setActiveTab('analytics')}
-            className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 -mb-px transition-colors cursor-pointer whitespace-nowrap ${
-              activeTab === 'analytics'
-                ? 'border-[#23408e] text-[#23408e] bg-[#f5f8fd]'
-                : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50'
-            }`}
-          >
-            <TrendingUp size={14} />
-            Visual Analytics
-          </button>
-
-          {currentUser.role === 'admin' && (
+        <div className="flex gap-1 border-b border-slate-200 mt-2 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" id="navigation-tabs">
+          {(
+            [
+              { id: 'tab-catalog', tab: 'catalog', label: 'Procurements', onSelect: () => setStockFilterMode('all') },
+              { id: 'tab-order-queries', tab: 'order-queries', label: 'Order Queries & Quotes' },
+              { id: 'tab-procurement', tab: 'procurement', label: 'Contracts' },
+              { id: 'tab-transfer', tab: 'transfer', label: 'Internal Transfer' },
+              { id: 'tab-gst-urd', tab: 'gst-urd', label: 'GST & URD Bills' },
+              { id: 'tab-codes', tab: 'codes', label: 'Material Code Summary' },
+              { id: 'tab-ledger', tab: 'ledger', label: 'Daily Ledger', onSelect: () => setTodayTxFilter(false) },
+              { id: 'tab-queries', tab: 'queries', label: 'Query Material & Issues' },
+              { id: 'tab-analytics', tab: 'analytics', label: 'Visual Analytics' },
+              ...(currentUser.role === 'admin'
+                ? [{ id: 'tab-admin-manager', tab: 'admin', label: 'Site Manager Directory & Credential Mails' }]
+                : []),
+            ] as { id: string; tab: AppTab; label: string; onSelect?: () => void }[]
+          ).map((t) => (
             <button
-              id="tab-admin-manager"
-              onClick={() => setActiveTab('admin')}
-              className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold border-b-2 -mb-px transition-colors cursor-pointer whitespace-nowrap ${
-                activeTab === 'admin'
+              key={t.id}
+              id={t.id}
+              onClick={() => {
+                setActiveTab(t.tab);
+                t.onSelect?.();
+              }}
+              className={`px-4 py-3 text-sm font-semibold border-b-2 transition-colors cursor-pointer whitespace-nowrap ${
+                activeTab === t.tab
                   ? 'border-[#23408e] text-[#23408e] bg-[#f5f8fd]'
                   : 'border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-50'
               }`}
             >
-              <ShieldCheck size={14} />
-              Site Manager Directory & Credential Mails
+              {t.label}
             </button>
-          )}
+          ))}
         </div>
 
         {/* Animated Main Content Stage */}

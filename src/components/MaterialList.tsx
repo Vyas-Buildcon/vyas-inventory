@@ -450,7 +450,7 @@ export default function MaterialList({
       </div>
 
       {/* Stock status tabs */}
-      <div className="flex items-center gap-1 border-b border-slate-200 overflow-x-auto" role="tablist">
+      <div className="flex items-center gap-1 border-b border-slate-200 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist">
         {(
           [
             ['all', `All Materials (${projectMaterials.length})`, 'btn-stock-filter-all', null],
@@ -464,7 +464,7 @@ export default function MaterialList({
             role="tab"
             aria-selected={activeStockFilter === mode}
             onClick={() => handleStockFilterChange(mode)}
-            className={`px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap ${
+            className={`px-4 py-2.5 text-sm font-semibold border-b-2 cursor-pointer inline-flex items-center gap-1.5 whitespace-nowrap ${
               activeStockFilter === mode ? 'border-[#23408e] text-[#23408e]' : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >

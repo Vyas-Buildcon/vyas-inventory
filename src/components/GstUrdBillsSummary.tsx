@@ -702,7 +702,7 @@ export default function GstUrdBillsSummary({
       </div>
 
       {/* Sub-navigation tabs */}
-      <div className="flex items-center gap-1 border-b border-slate-200 overflow-x-auto" id="bill-type-subtabs" role="tablist">
+      <div className="flex items-center gap-1 border-b border-slate-200 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" id="bill-type-subtabs" role="tablist">
         {(
           [
             ['all', 'subtab-all-bills', <Layers key="i" size={14} />, `All Bills (${allBills.length})`],
@@ -718,7 +718,7 @@ export default function GstUrdBillsSummary({
             role="tab"
             aria-selected={activeSubTab === tab}
             onClick={() => setActiveSubTab(tab)}
-            className={`px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 ${
+            className={`px-4 py-2.5 text-sm font-semibold border-b-2 cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 ${
               activeSubTab === tab ? 'border-[#23408e] text-[#23408e]' : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >

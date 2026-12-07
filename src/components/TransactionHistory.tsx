@@ -499,7 +499,7 @@ export default function TransactionHistory({
           )}
         </div>
 
-        <div className="flex items-center gap-1 border-b border-slate-200 overflow-x-auto" role="tablist">
+        <div className="flex items-center gap-1 border-b border-slate-200 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist">
           {(
             [
               { id: 'daily', label: 'Daily (7 Days)', desc: 'Last 7 Days' },
@@ -524,7 +524,7 @@ export default function TransactionHistory({
                 }}
                 role="tab"
                 aria-selected={isActive}
-                className={`px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px cursor-pointer whitespace-nowrap ${
+                className={`px-4 py-2.5 text-sm font-semibold border-b-2 cursor-pointer whitespace-nowrap ${
                   isActive
                     ? 'border-[#23408e] text-[#23408e]'
                     : 'border-transparent text-slate-500 hover:text-slate-800'

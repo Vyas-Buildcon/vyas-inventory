@@ -129,7 +129,7 @@ export default function QueryCenter({
       </div>
 
       {/* Status tabs */}
-      <div className="flex items-center gap-1 border-b border-slate-200 overflow-x-auto" role="tablist">
+      <div className="flex items-center gap-1 border-b border-slate-200 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist">
         {(['All', 'Open', 'In Progress', 'Resolved'] as const).map((st) => {
           const n = st === 'All' ? queries.length : st === 'Open' ? openCount : st === 'In Progress' ? inProgressCount : resolvedCount;
           return (
@@ -139,7 +139,7 @@ export default function QueryCenter({
               role="tab"
               aria-selected={statusFilter === st}
               onClick={() => setStatusFilter(st)}
-              className={`px-4 py-2.5 text-sm font-semibold border-b-2 -mb-px cursor-pointer whitespace-nowrap ${
+              className={`px-4 py-2.5 text-sm font-semibold border-b-2 cursor-pointer whitespace-nowrap ${
                 statusFilter === st ? 'border-[#23408e] text-[#23408e]' : 'border-transparent text-slate-500 hover:text-slate-800'
               }`}
             >
