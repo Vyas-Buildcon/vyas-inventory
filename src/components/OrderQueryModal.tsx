@@ -129,7 +129,13 @@ export default function OrderQueryModal({
   // Selected vendor IDs for enquiry dispatch
   const [selectedVendorIds, setSelectedVendorIds] = useState<string[]>([]);
   const [isSending, setIsSending] = useState<boolean>(false);
-  const [successToast, setSuccessToast] = useState<string | null>(null);
+  // Result of the RFQ email dispatch, one row per invited vendor. Once set, the RFQ is sent and the form is locked.
+  const [dispatchResult, setDispatchResult] = useState<{
+    prId: string;
+    rows: { vendorName: string; email: string; ok: boolean; error: string }[];
+  } | null>(null);
+  const locked = isSending || dispatchResult !== null;
+  const formRef = React.useRef<HTMLFormElement>(null);
 
   // Online Real-time Market Benchmark fetched via Gemini Google Search
   const [onlineBenchmark, setOnlineBenchmark] = useState<MarketPriceBenchmark | null>(null);
@@ -233,13 +239,28 @@ export default function OrderQueryModal({
     }
   }, [matCode, vendors]);
 
+  // A fresh form each time the window is opened
+  useEffect(() => {
+    if (isOpen) {
+      setDispatchResult(null);
+      setIsSending(false);
+    }
+  }, [isOpen]);
+
+  // Bring the per-vendor email result into view once it is shown
+  useEffect(() => {
+    if (dispatchResult) formRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [dispatchResult]);
+
   const toggleVendorSelection = (vendorId: string) => {
+    if (locked) return;
     setSelectedVendorIds((prev) =>
       prev.includes(vendorId) ? prev.filter((id) => id !== vendorId) : [...prev, vendorId]
     );
   };
 
   const handleSelectAllVendors = () => {
+    if (locked) return;
     if (selectedVendorIds.length === eligibleVendors.length) {
       setSelectedVendorIds([]);
     } else {
@@ -251,6 +272,7 @@ export default function OrderQueryModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (locked) return;
     if (!quantity || quantity <= 0) return;
     if (selectedVendorIds.length === 0) {
       alert('Please select at least one vendor to send the enquiry to.');
@@ -450,7 +472,6 @@ Contact Email: ganeshnagargoje1008@gmail.com
     }
 
     const sent = results.filter((r) => r.ok);
-    const failed = results.filter((r) => !r.ok);
 
     // In-app notification for the team (best effort)
     fetch('/api/notifications', {
@@ -465,25 +486,17 @@ Contact Email: ganeshnagargoje1008@gmail.com
       }),
     }).catch(() => undefined);
 
+    // Show exactly which vendors got the email; the sent RFQ can no longer be changed
+    setDispatchResult({
+      prId: prNumber,
+      rows: results.map((r) => ({
+        vendorName: r.vendor.name,
+        email: (r.vendor.email || '').trim(),
+        ok: r.ok,
+        error: r.error,
+      })),
+    });
     setIsSending(false);
-    setSuccessToast(
-      failed.length === 0
-        ? `Enquiry ${prNumber} created & quotation links emailed to ${sent.length} vendor(s)!`
-        : `Enquiry ${prNumber} created. Emailed ${sent.length} of ${results.length} vendor(s).`
-    );
-
-    if (failed.length > 0) {
-      alert(
-        `RFQ email could not be sent to ${failed.length} vendor(s):\n\n` +
-          failed.map((r) => `• ${r.vendor.name} (${r.vendor.email || 'no email'}): ${r.error}`).join('\n') +
-          `\n\nThe PR was created. You can share each vendor's quote link from "Add Vendor Quote" instead.`
-      );
-    }
-
-    setTimeout(() => {
-      setSuccessToast(null);
-      onClose();
-    }, 1500);
   };
 
   return (
@@ -519,13 +532,61 @@ Contact Email: ganeshnagargoje1008@gmail.com
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5 bg-slate-50 scrollbar-thin">
-          {successToast && (
-            <div role="status" className="px-4 py-2.5 bg-emerald-50 border border-emerald-200 rounded-lg flex items-center gap-2.5 text-emerald-900 text-sm animate-in fade-in">
-              <CheckCircle2 size={18} className="text-emerald-600 shrink-0" />
-              <span>{successToast}</span>
-            </div>
-          )}
+        <form ref={formRef} onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5 bg-slate-50 scrollbar-thin">
+          {dispatchResult && (() => {
+            const sentCount = dispatchResult.rows.filter((r) => r.ok).length;
+            const total = dispatchResult.rows.length;
+            return (
+              <div id="rfq-dispatch-results" role="status" className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden animate-in fade-in">
+                <div className="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-sm font-bold text-slate-900">Enquiry {dispatchResult.prId} created</p>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      RFQ email sent to {sentCount} of {total} vendor{total === 1 ? '' : 's'}. This RFQ is saved and can no longer be changed.
+                    </p>
+                  </div>
+                  <span
+                    className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[11px] font-semibold ${
+                      sentCount === total
+                        ? 'bg-[#eaf0fb] text-[#23408e] border-[#c9d6f2]'
+                        : 'bg-rose-50 text-rose-700 border-rose-200'
+                    }`}
+                  >
+                    {sentCount}/{total} sent
+                  </span>
+                </div>
+                <ul className="p-3 sm:p-4 space-y-2">
+                  {dispatchResult.rows.map((r, i) => (
+                    <li
+                      key={`${r.vendorName}-${i}`}
+                      data-status={r.ok ? 'sent' : 'failed'}
+                      className={`flex items-start gap-2.5 px-3 py-2.5 rounded-lg border text-sm ${
+                        r.ok ? 'bg-[#eaf0fb] border-[#c9d6f2] text-[#23408e]' : 'bg-rose-50 border-rose-200 text-rose-700'
+                      }`}
+                    >
+                      {r.ok ? <CheckCircle2 size={16} className="mt-0.5 shrink-0" /> : <AlertTriangle size={16} className="mt-0.5 shrink-0" />}
+                      <div className="min-w-0">
+                        <p className="font-semibold">
+                          {r.ok ? `Email sent to ${r.vendorName}` : `Email has not been sent to ${r.vendorName}`}
+                        </p>
+                        <p className={`text-xs mt-0.5 break-words ${r.ok ? 'text-[#23408e]/80' : 'text-rose-600'}`}>
+                          {r.email || 'No email address on file'}
+                          {!r.ok && r.error ? ` - ${r.error}` : ''}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                {sentCount < total && (
+                  <p className="px-4 sm:px-5 pb-3.5 -mt-1 text-xs text-slate-500">
+                    Check these vendors' email addresses in the vendor directory. You can still share each vendor's quote link from "Add Vendor Quote".
+                  </p>
+                )}
+              </div>
+            );
+          })()}
+
+          <fieldset disabled={locked} className="space-y-5 min-w-0 border-0 p-0 m-0 disabled:opacity-90">
 
           {/* SECTION 1: Material Identification & Project Site */}
           <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
@@ -988,7 +1049,8 @@ Contact Email: ganeshnagargoje1008@gmail.com
                     <div
                       key={vendor.id}
                       onClick={() => toggleVendorSelection(vendor.id)}
-                      className={`p-3 rounded-xl border transition-all cursor-pointer flex items-start gap-2.5 select-none ${
+                      aria-disabled={locked}
+                      className={`p-3 rounded-xl border transition-all ${locked ? 'cursor-default' : 'cursor-pointer'} flex items-start gap-2.5 select-none ${
                         isChecked
                           ? 'bg-[#f5f8fd] border-[#23408e] ring-1 ring-[#23408e]/20'
                           : 'bg-white border-slate-200 hover:border-[#c9d6f2]'
@@ -1031,8 +1093,28 @@ Contact Email: ganeshnagargoje1008@gmail.com
               </div>
             )}
           </div>
+          </fieldset>
 
           {/* Footer Actions */}
+          {dispatchResult ? (
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
+              <div className="text-sm text-slate-600">
+                RFQ <strong className="text-slate-900 font-semibold">{dispatchResult.prId}</strong> created - email sent to{' '}
+                <strong className={dispatchResult.rows.every((r) => r.ok) ? 'text-[#23408e] font-semibold' : 'text-rose-700 font-semibold'}>
+                  {dispatchResult.rows.filter((r) => r.ok).length} of {dispatchResult.rows.length}
+                </strong>{' '}
+                vendor{dispatchResult.rows.length === 1 ? '' : 's'}. It now appears under Order Queries &amp; Quotes.
+              </div>
+              <button
+                id="btn-rfq-done"
+                type="button"
+                onClick={onClose}
+                className="w-full sm:w-auto px-5 py-2.5 bg-[#23408e] hover:bg-[#1b3170] text-white font-semibold text-sm rounded-lg transition-colors cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          ) : (
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
             <div className="text-sm text-slate-600">
               <strong className="text-slate-900 font-semibold">{selectedVendorIds.length}</strong> vendor{selectedVendorIds.length === 1 ? '' : 's'} selected to receive the RFQ email and quote link.
@@ -1064,6 +1146,7 @@ Contact Email: ganeshnagargoje1008@gmail.com
               </button>
             </div>
           </div>
+          )}
         </form>
       </div>
     </div>

@@ -206,7 +206,7 @@ export default function NotificationCenter({ currentUser, projectId, onOpen, reg
 
       {/* Pop-up notifications (portalled: the sticky header's backdrop blur would otherwise trap fixed positioning) */}
       {createPortal(
-      <div id="notification-toasts" className="fixed bottom-4 right-4 z-[70] flex flex-col gap-2 w-[min(22rem,calc(100vw-2rem))]" aria-live="polite">
+      <div id="notification-toasts" className="fixed top-20 right-4 sm:right-6 z-[70] flex flex-col gap-2 w-[min(22rem,calc(100vw-2rem))]" aria-live="polite">
         {toasts.map((n) => {
           const Icon = ICONS[n.type] || Bell;
           return (

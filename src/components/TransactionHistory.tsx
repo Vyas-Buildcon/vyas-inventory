@@ -710,7 +710,7 @@ export default function TransactionHistory({
 
       {/* Action Logs List Table */}
       <div
-        className="overflow-auto max-h-[calc(100vh-260px)] min-h-[380px] w-full relative"
+        className="overflow-x-auto w-full relative"
         id="transactions-table-wrapper"
       >
         {filteredTransactions.length === 0 ? (

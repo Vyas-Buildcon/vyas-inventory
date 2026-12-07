@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Project, User } from '../types';
-import { Building2, UserCheck, ShieldCheck, UserPlus, HardHat, AlertCircle, Plus, Mail, KeyRound, Send, CheckCircle2, RefreshCw } from 'lucide-react';
+import { Building2, UserCheck, ShieldCheck, UserPlus, HardHat, AlertCircle, Plus, Mail, KeyRound, Send, CheckCircle2, RefreshCw, X, Copy } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { sendEmailNotification } from '../services/emailService';
 
@@ -309,79 +309,84 @@ export default function AdminProjectManager({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center z-50 p-4"
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4"
             id="admin-email-dispatched-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="admin-email-dispatched-title"
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 10 }}
+              initial={{ opacity: 0, scale: 0.97, y: 8 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              className="bg-white w-full max-w-lg rounded-3xl p-6 shadow-2xl border border-slate-200 overflow-hidden relative"
+              exit={{ opacity: 0, scale: 0.97, y: 8 }}
+              className="bg-white w-full max-w-lg rounded-xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh] text-slate-900"
             >
-              {/* Header Banner */}
-              <div className="flex items-center gap-3 bg-emerald-50 border border-emerald-200 p-4 rounded-2xl mb-4">
-                <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm animate-pulse">
-                  <Send size={20} />
+              {/* Header */}
+              <div className="flex items-center justify-between gap-3 px-5 sm:px-6 py-4 bg-[#23408e] text-white shrink-0">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-lg bg-white/15 text-white flex items-center justify-center shrink-0">
+                    <Send size={18} />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 id="admin-email-dispatched-title" className="text-base sm:text-lg font-bold text-white">Site Credentials Email</h3>
+                    <p className="text-xs text-blue-100 break-words">
+                      Credentials &amp; site assignment details for <strong className="font-semibold text-white">{dispatchedEmail.managerEmail}</strong>
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-black text-emerald-950">Site Credentials Email Dispatched!</span>
-                    <span className="text-[10px] font-extrabold uppercase bg-emerald-600 text-white px-2 py-0.5 rounded-full">
-                      Delivered
+                <button
+                  type="button"
+                  onClick={() => setDispatchedEmail(null)}
+                  aria-label="Close"
+                  className="p-2 text-blue-100 hover:text-white hover:bg-white/10 rounded-lg transition-colors cursor-pointer shrink-0"
+                >
+                  <X size={20} />
+                </button>
+              </div>
+
+              {/* Body (scrolls on small screens) */}
+              <div className="flex-1 min-h-0 overflow-y-auto p-5 sm:p-6 bg-slate-50 space-y-4">
+                <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                  <div className="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="inline-flex items-center gap-1.5 text-slate-600 min-w-0">
+                      <Mail size={13} className="text-[#23408e] shrink-0" />
+                      To: <strong className="font-semibold text-slate-900 break-all">{dispatchedEmail.managerEmail}</strong>
                     </span>
+                    <span className="text-slate-500">{dispatchedEmail.sentAt}</span>
                   </div>
-                  <p className="text-xs text-emerald-800 font-medium mt-0.5">
-                    Credentials & site assignment details sent to <strong className="underline">{dispatchedEmail.managerEmail}</strong>
-                  </p>
-                </div>
-              </div>
 
-              {/* Email Content Card */}
-              <div className="bg-slate-900 text-white rounded-2xl p-5 space-y-4 shadow-inner text-xs font-sans border border-slate-800">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-800 text-slate-400 text-[11px]">
-                  <div className="flex items-center gap-1.5 font-mono">
-                    <Mail size={13} className="text-emerald-400" />
-                    <span>To: <strong className="text-white">{dispatchedEmail.managerEmail}</strong></span>
-                  </div>
-                  <span className="text-[10px] text-slate-400">{dispatchedEmail.sentAt}</span>
-                </div>
+                  <div className="p-4 space-y-3">
+                    <div>
+                      <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide">Subject</p>
+                      <p className="text-sm font-bold text-slate-900 mt-0.5">[PRAVAH] Construction Site Assignment &amp; Login Credentials</p>
+                    </div>
 
-                <div className="space-y-1">
-                  <div className="text-slate-400 text-[10px] uppercase font-bold tracking-wider">Subject</div>
-                  <div className="font-extrabold text-slate-100 text-sm">
-                    [PRAVAH] Construction Site Assignment & Login Credentials
-                  </div>
-                </div>
+                    <div className="text-sm text-slate-700 space-y-2">
+                      <p className="font-semibold text-[#23408e]">Hello {dispatchedEmail.manager},</p>
+                      <p className="leading-relaxed">
+                        You have been assigned as Site Manager for <strong className="text-slate-900">{dispatchedEmail.projectName}</strong>. Your login credentials for the PRAVAH Construction Site Portal are ready.
+                      </p>
+                    </div>
 
-                <div className="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700/60 space-y-2 text-slate-200">
-                  <p className="font-bold text-emerald-400 text-xs">Hello {dispatchedEmail.manager},</p>
-                  <p className="text-[11px] leading-relaxed text-slate-300">
-                    You have been assigned as Site Manager for <strong>{dispatchedEmail.projectName}</strong>. Your login credentials for the PRAVAH Construction Site Portal are ready.
-                  </p>
-
-                  <div className="bg-slate-950/90 p-3 rounded-lg border border-slate-700 font-mono text-[11px] space-y-1.5 my-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-slate-400">Portal URL:</span>
-                      <span className="text-sky-400 font-bold">PRAVAH Construction App</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-slate-400">Login Email:</span>
-                      <span className="text-amber-300 font-bold">{dispatchedEmail.managerEmail}</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-slate-400">Password:</span>
-                      <span className="text-emerald-300 font-bold">{dispatchedEmail.managerPassword}</span>
-                    </div>
-                    <div className="flex items-center justify-between pt-1 border-t border-slate-800 text-[10px]">
-                      <span className="text-slate-500">Assigned Site:</span>
-                      <span className="text-slate-300 font-semibold">{dispatchedEmail.projectName} ({dispatchedEmail.location})</span>
-                    </div>
+                    <dl className="rounded-lg border border-[#d9e3f5] bg-[#f5f8fd] divide-y divide-[#d9e3f5] text-sm">
+                      {[
+                        ['Portal', 'PRAVAH Construction App'],
+                        ['Login email', dispatchedEmail.managerEmail],
+                        ['Password', dispatchedEmail.managerPassword || '—'],
+                        ['Assigned site', `${dispatchedEmail.projectName} (${dispatchedEmail.location})`],
+                      ].map(([k, v]) => (
+                        <div key={k} className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-0.5 sm:gap-4 px-3 py-2">
+                          <dt className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide sm:pt-0.5 shrink-0">{k}</dt>
+                          <dd className={`text-slate-900 font-semibold break-words sm:text-right min-w-0 ${k === 'Password' ? 'font-mono' : ''}`}>{v}</dd>
+                        </div>
+                      ))}
+                    </dl>
                   </div>
                 </div>
               </div>
 
-              {/* Action Buttons */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-5">
+              {/* Footer actions */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 px-5 sm:px-6 py-4 border-t border-slate-200 bg-white shrink-0">
                 <a
                   id="btn-admin-open-email-client"
                   href={`mailto:${dispatchedEmail.managerEmail}?subject=${encodeURIComponent(`[PRAVAH] Construction Site Assignment & Login Credentials - ${dispatchedEmail.projectName}`)}&body=${encodeURIComponent(`Hello ${dispatchedEmail.manager},\n\nYou have been assigned as the Site Manager for: ${dispatchedEmail.projectName} (${dispatchedEmail.location}).\n\nYour site access credentials for the PRAVAH Construction Portal are:\n- Assigned Site: ${dispatchedEmail.projectName}\n- Login Email: ${dispatchedEmail.managerEmail}\n- Password: ${dispatchedEmail.managerPassword}\n\nPlease log in to access your site dashboard and update material stock levels.\n\nRegards,\nPRAVAH Central Operations`)}`}
@@ -401,16 +406,16 @@ export default function AdminProjectManager({
                     setIsCopied(true);
                     setTimeout(() => setIsCopied(false), 2000);
                   }}
-                  className="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold py-2.5 px-3 rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+                  className="bg-white border border-[#23408e] text-[#23408e] hover:bg-[#f5f8fd] text-sm font-semibold py-2.5 px-3 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                 >
-                  {isCopied ? <CheckCircle2 size={15} className="text-emerald-600" /> : <Mail size={15} />}
+                  {isCopied ? <CheckCircle2 size={15} className="text-emerald-600" /> : <Copy size={15} />}
                   {isCopied ? 'Copied to Clipboard!' : 'Copy Credentials'}
                 </button>
 
                 <button
                   id="btn-admin-close-email-modal"
                   onClick={() => setDispatchedEmail(null)}
-                  className="col-span-1 sm:col-span-2 bg-[#23408e] hover:bg-[#1b3170] text-white text-sm font-semibold py-2.5 px-4 rounded-lg transition-colors cursor-pointer"
+                  className="col-span-1 sm:col-span-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold py-2.5 px-4 rounded-lg transition-colors cursor-pointer"
                 >
                   Close & Done
                 </button>

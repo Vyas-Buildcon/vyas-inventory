@@ -5,7 +5,7 @@ import BulkUploadModal from './BulkUploadModal';
 import type { MaterialImportPlan, VendorImportPlan } from '../lib/bulkImport';
 import { motion, AnimatePresence } from 'motion/react';
 import MaterialRateGraphModal from './MaterialRateGraphModal';
-import { resolveMaterialCode, STANDARD_MATERIAL_GROUPS, formatMaterialCode } from '../lib/materialCodes';
+import { resolveMaterialCode, resolveMaterialGroup, STANDARD_MATERIAL_GROUPS, formatMaterialCode } from '../lib/materialCodes';
 import { calculateBillFinancials, resolveMaterialBillType, STANDARD_GST_RATES } from '../lib/billUtils';
 
 interface MaterialListProps {
@@ -205,6 +205,20 @@ export default function MaterialList({
     return materials.filter(m => selectedProjectId === 'all' || m.projectId === selectedProjectId);
   }, [materials, selectedProjectId]);
 
+  // Material codes present on the selected site, for the code filter
+  const [selectedCode, setSelectedCode] = useState<string>('all');
+  const codeOptions = useMemo(() => {
+    const byCode = new Map<string, { code: string; group: string; count: number }>();
+    projectMaterials.forEach((m) => {
+      const code = resolveMaterialCode(m);
+      const entry = byCode.get(code) || { code, group: resolveMaterialGroup(code, m), count: 0 };
+      entry.count += 1;
+      byCode.set(code, entry);
+    });
+    return Array.from(byCode.values()).sort((a, b) => a.code.localeCompare(b.code));
+  }, [projectMaterials]);
+  const activeCode = codeOptions.some((o) => o.code === selectedCode) ? selectedCode : 'all';
+
   const lowStockCount = useMemo(() => {
     return projectMaterials.filter(m => m.currentStock <= m.minThreshold).length;
   }, [projectMaterials]);
@@ -225,9 +239,12 @@ export default function MaterialList({
       stockMatches = mat.currentStock > mat.minThreshold && mat.currentStock <= (mat.minThreshold * 2);
     }
 
-    const searchMatches = mat.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          mat.category.toLowerCase().includes(searchQuery.toLowerCase());
-    return projectMatches && categoryMatches && stockMatches && searchMatches;
+    const codeMatches = activeCode === 'all' || resolveMaterialCode(mat) === activeCode;
+    const q = searchQuery.trim().toLowerCase();
+    const searchMatches = mat.name.toLowerCase().includes(q) ||
+                          mat.category.toLowerCase().includes(q) ||
+                          (q.replace(/^#/, '') !== '' && resolveMaterialCode(mat).toLowerCase().includes(q.replace(/^#/, '')));
+    return projectMatches && categoryMatches && codeMatches && stockMatches && searchMatches;
   });
 
   const getProjectName = (projId: string) => {
@@ -466,10 +483,44 @@ export default function MaterialList({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search materials by name or category"
+            placeholder="Search materials by name, category or code"
             aria-label="Search materials"
-            className="flex-1 text-sm py-1 focus:outline-hidden"
+            className="flex-1 min-w-0 text-sm py-1 focus:outline-hidden"
           />
+          <label htmlFor="filter-material-code" className="sr-only">Filter by material code</label>
+          <div className="relative shrink-0">
+            <Hash size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#23408e] pointer-events-none" />
+            <select
+              id="filter-material-code"
+              value={activeCode}
+              onChange={(e) => setSelectedCode(e.target.value)}
+              title="Filter by material code"
+              className={`pl-7 pr-7 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer max-w-[12rem] sm:max-w-[16rem] truncate focus:outline-hidden focus:ring-2 focus:ring-[#23408e]/20 ${
+                activeCode === 'all'
+                  ? 'bg-white border-slate-200 text-slate-600'
+                  : 'bg-[#eaf0fb] border-[#c9d6f2] text-[#23408e]'
+              }`}
+            >
+              <option value="all">All codes</option>
+              {codeOptions.map((o) => (
+                <option key={o.code} value={o.code}>
+                  #{o.code} - {o.group} ({o.count})
+                </option>
+              ))}
+            </select>
+          </div>
+          {activeCode !== 'all' && (
+            <button
+              id="btn-clear-code-filter"
+              type="button"
+              onClick={() => setSelectedCode('all')}
+              aria-label="Clear code filter"
+              title="Clear code filter"
+              className="p-1.5 rounded-lg text-slate-400 hover:text-[#23408e] hover:bg-[#f5f8fd] cursor-pointer shrink-0"
+            >
+              <X size={14} />
+            </button>
+          )}
         </div>
         <div className="px-4 py-2.5 border-b border-slate-200 bg-slate-50/60 flex items-center gap-2 overflow-x-auto scrollbar-thin">
           <span className="text-xs font-semibold text-slate-500 inline-flex items-center gap-1.5 mr-1 whitespace-nowrap">
@@ -514,7 +565,7 @@ export default function MaterialList({
         </div>
       ) : (
         /* Tabular Format */
-        <div className="overflow-auto max-h-[calc(100vh-260px)] min-h-[380px] w-full relative" id="materials-table-wrapper">
+        <div className="overflow-x-auto w-full relative" id="materials-table-wrapper">
           <table className="w-full min-w-[1050px] text-left border-collapse" id="materials-table">
             <thead className="sticky top-0 z-20 bg-[#23408e]">
               <tr className="bg-[#23408e] text-white text-xs font-semibold uppercase tracking-wide">
